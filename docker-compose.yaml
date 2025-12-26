@@ -1,0 +1,36 @@
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstore
+      POSTGRES_PASSWORD: bookstorepass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    volumes:
+      - ./backend:/app
+    environment:
+      - DJANGO_SECRET_KEY=supersecretkey
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./front
+      dockerfile: Dockerfile   # <-- указываем именно dev-версию
+    volumes:
+      - ./front:/app           # <-- монтируем папку, чтобы изменения сразу попадали в контейнер
+      - /app/node_modules         # <-- защищаем node_modules от перезаписи
+    ports:
+      - "8080:8080"               # <-- теперь порт 8080, как в dev-режиме
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
